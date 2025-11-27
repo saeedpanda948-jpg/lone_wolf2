@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <title>Lone Wolf - تسجيل البيانات</title>
+  <style>
+    body { margin:0; font-family:Arial; height:100vh; display:flex; justify-content:center; align-items:center;
+      background: linear-gradient(135deg, #000428, #004e92); color:white; }
+    .card { background: rgba(255,255,255,0.1); padding:40px; border-radius:20px;
+      text-align:center; box-shadow:0 0 20px rgba(0,255,255,0.5); width:320px; }
+    h1 { color:#00e5ff; }
+    input { width:100%; padding:12px; margin:10px 0; border:none; border-radius:10px; font-size:16px; }
+    input.invalid { border:2px solid red; }
+    input.valid { border:2px solid #00ffcc; }
+    button { width:100%; padding:12px; margin-top:20px; border:none; border-radius:12px;
+      font-size:18px; cursor:pointer; background:#00e5ff; font-weight:bold; }
+    button:hover { background:#00bcd4; }
+    .message { margin-top:10px; font-size:16px; }
+    .message.error { color:red; }
+    .message.success { color:#00ffcc; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Lone Wolf</h1>
+    <h2>سجل بياناتك</h2>
+    <form id="registerForm">
+      <input type="text" id="name" placeholder="الاسم" required>
+      <input type="tel" id="phone" placeholder="رقم الموبايل" required>
+      <input type="number" id="age" placeholder="السن" required>
+      <button type="submit">تسجيل</button>
+    </form>
+    <div id="message" class="message"></div>
+  </div>
+
+  <script>
+    const nameInput = document.getElementById('name');
+    const phoneInput = document.getElementById('phone');
+    const ageInput = document.getElementById('age');
+    const msgDiv = document.getElementById('message');
+
+    const webAppUrl = "https://script.google.com/macros/s/AKfycbyeN3Mh3tSsl9razAfXEM2-rCz9xQnFY14w8FTEo6eTCvt-KCyx-axmPnm6tpEENNCG/exec";
+
+    function isLetters(str) {
+      return /^[A-Za-z\u0600-\u06FF ]*$/.test(str);
+    }
+
+    function validateName() {
+      if (!isLetters(nameInput.value)) {
+        nameInput.classList.add("invalid");
+        nameInput.classList.remove("valid");
+        msgDiv.className = "message error";
+        msgDiv.textContent = "الاسم يجب أن يحتوي على حروف فقط!";
+        return false;
+      }
+      nameInput.classList.remove("invalid");
+      nameInput.classList.add("valid");
+      msgDiv.textContent = "";
+      return true;
+    }
+
+    function validatePhone() {
+      if (!/^\d{11}$/.test(phoneInput.value)) {
+        phoneInput.classList.add("invalid");
+        phoneInput.classList.remove("valid");
+        msgDiv.className = "message error";
+        msgDiv.textContent = "رقم الموبايل يجب أن يكون 11 رقم!";
+        return false;
+      }
+      phoneInput.classList.remove("invalid");
+      phoneInput.classList.add("valid");
+      msgDiv.textContent = "";
+      return true;
+    }
+
+    function validateAge() {
+      if (!/^\d+$/.test(ageInput.value)) {
+      ageInput.classList.add("invalid");
+      ageInput.classList.remove("valid");
+      msgDiv.className = "message error";
+      msgDiv.textContent = "السن يجب أن يكون رقم!";
+      return false;
+      }
+      ageInput.classList.remove("invalid");
+      ageInput.classList.add("valid");
+      msgDiv.textContent = "";
+      return true;
+    }
+
+    nameInput.addEventListener("input", validateName);
+    phoneInput.addEventListener("input", validatePhone);
+    ageInput.addEventListener("input", validateAge);
+
+    document.getElementById('registerForm').addEventListener('submit', function(e){
+      e.preventDefault();
+      const validName = validateName();
+      const validPhone = validatePhone();
+      const validAge = validateAge();
+
+      if (validName && validPhone && validAge) {
+        fetch(webAppUrl, {
+          method: 'POST',
+          body: new URLSearchParams({
+            name: nameInput.value,
+            phone: phoneInput.value,
+            age: ageInput.value
+          })
+        })
+        .then(res => res.text())
+        .then(text => {
+          msgDiv.className = "message success";
+          msgDiv.textContent = text;
+          this.reset();
+        })
+        .catch(err => {
+          msgDiv.className = "message error";
+          msgDiv.textContent = "❌ حدث خطأ، حاول مرة أخرى!";
+        });
+      }
+    });
+  </script>
+</body>
+</html>
